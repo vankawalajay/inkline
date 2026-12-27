@@ -1,0 +1,145 @@
+# Inkline on your own computer. Needs Docker, nothing else.
+#
+#   docker compose up -d        start (then open http://localhost:3800)
+#   docker compose down         stop, keeping your data
+#
+# To update:  docker compose pull   then   docker compose up -d
+#
+# There's nothing to fill in. Keys are made on the first start, and a backup is
+# saved to the "backups" folder next to this file every day.
+#
+# Optional settings go in a file called .env next to this one:
+#   INKLINE_PORT=3801          another port, if 3800 is taken
+#   INKLINE_BIND=0.0.0.0       let other devices on your network open it
+name: inkline
+
+x-inkline: &inkline
+  image: ${INKLINE_IMAGE:-ghcr.io/vankawalajay/inkline:latest}
+  security_opt: ["no-new-privileges:true"]
+  logging: &logging
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  # --- These three run once at each start, then stop ---
+  init: # makes the keys and settings files
+    <<: *inkline
+    command: ["inkline", "init"]
+    user: root
+    network_mode: none
+    environment:
+      INKLINE_PORT: ${INKLINE_PORT:-3800}
+    volumes:
+      - app-config:/config/app
+      - service-config:/config/services
+      - ./backups:/backups
+
+  roles: # gives the services their database logins
+    <<: *inkline
+    command: ["inkline", "roles"]
+    depends_on:
+      db: { condition: service_healthy }
+    volumes:
+      - service-config:/config/services:ro
+
+  migrate: # backs up, then updates the database to match this version
+    <<: *inkline
+    command: ["inkline", "migrate"]
+    depends_on:
+      auth: { condition: service_healthy }
+    volumes:
+      - service-config:/config/services:ro
+      - ./backups:/backups
+
+  # --- These keep running ---
+  db: # your data
+    image: postgres:17.12-bookworm
+    restart: unless-stopped
+    logging: *logging
+    stop_grace_period: 1m
+    shm_size: 128m
+    depends_on:
+      init: { condition: service_completed_successfully }
+    environment:
+      POSTGRES_DB: inkline
+      POSTGRES_PASSWORD_FILE: /config/services/db-password
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - service-config:/config/services:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "inkline"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  auth: # signing in (Supabase Auth)
+    image: supabase/gotrue:v2.200.0
+    command: ["auth", "-c", "/config/services/auth.env"]
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      roles: { condition: service_completed_successfully }
+    volumes:
+      - service-config:/config/services:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9999/health"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  rest: # reading and writing data (PostgREST)
+    image: postgrest/postgrest:v16.8
+    command: ["/bin/postgrest", "/config/services/postgrest.conf"]
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    volumes:
+      - service-config:/config/services:ro
+
+  gateway: # the one address everything is reached through
+    image: caddy:2.11.9-alpine
+    command: ["caddy", "run", "--config", "/config/services/Caddyfile", "--adapter", "caddyfile"]
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      rest: { condition: service_started }
+    ports:
+      - "${INKLINE_BIND:-127.0.0.1}:${INKLINE_PORT:-3800}:3800"
+    volumes:
+      - service-config:/config/services:ro
+
+  app:
+    <<: *inkline
+    command: ["inkline", "serve"]
+    restart: unless-stopped
+    depends_on:
+      gateway: { condition: service_started }
+    environment:
+      INKLINE_BIND: ${INKLINE_BIND:-127.0.0.1}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+    volumes:
+      - app-config:/config/app:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3800/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 5s
+      timeout: 10s
+      retries: 24
+
+  worker: # scheduled syncs, daily backups, and the "inkline" commands
+    <<: *inkline
+    command: ["inkline", "worker"]
+    restart: unless-stopped
+    depends_on:
+      app: { condition: service_healthy }
+    environment:
+      INKLINE_BIND: ${INKLINE_BIND:-127.0.0.1}
+    healthcheck: { disable: true }
+    volumes:
+      - app-config:/config/app:ro
+      - service-config:/config/services:ro
+      - ./backups:/backups
+
+volumes:
+  db-data:
+  app-config:
+  service-config:

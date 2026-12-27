@@ -1,0 +1,13 @@
+-- Lets a transaction's REPORTING month be corrected by hand without ever
+-- touching posted_date — posted_date stays exactly what the bank/card
+-- statement says (needed for SimpleFIN re-sync matching, Splitwise
+-- reconciliation, and just plain trusting the ledger against a real
+-- statement). A large trip expense charged at booking time but not
+-- actually taken until next month is the motivating case: the charge
+-- posted in August, but the real spend — and the budget it should count
+-- against — is September's.
+--
+-- Nullable: null means "no override," which is true for the overwhelming
+-- majority of rows and changes nothing about how they're read (see
+-- reportDate() in src/lib/tx-helpers.ts, which falls back to posted_date).
+alter table transactions add column if not exists effective_date date;

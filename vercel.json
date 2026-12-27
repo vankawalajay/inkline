@@ -1,0 +1,18 @@
+{
+  "regions": ["pdx1"],
+  "crons": [
+    { "path": "/api/sync/simplefin", "schedule": "0 8 * * *" },
+    { "path": "/api/sync/simplefin", "schedule": "0 15 * * *" },
+    { "path": "/api/sync/simplefin", "schedule": "0 21 * * *" },
+    { "path": "/api/sync/splitwise", "schedule": "0 8 * * *" },
+    { "path": "/api/sync/splitwise", "schedule": "0 15 * * *" },
+    { "path": "/api/sync/splitwise", "schedule": "0 21 * * *" },
+    { "path": "/api/sync/ticker-prices?group=0&groups=6", "schedule": "0 9 * * *" },
+    { "path": "/api/sync/ticker-prices?group=1&groups=6", "schedule": "10 9 * * *" },
+    { "path": "/api/sync/ticker-prices?group=2&groups=6", "schedule": "20 9 * * *" },
+    { "path": "/api/sync/ticker-prices?group=3&groups=6", "schedule": "30 9 * * *" },
+    { "path": "/api/sync/ticker-prices?group=4&groups=6", "schedule": "40 9 * * *" },
+    { "path": "/api/sync/ticker-prices?group=5&groups=6", "schedule": "50 9 * * *" },
+    { "path": "/api/sync/fx-rates", "schedule": "0 10 * * 0" }
+  ]
+}

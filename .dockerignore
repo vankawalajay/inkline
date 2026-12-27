@@ -1,0 +1,15 @@
+.git
+.github
+.next
+.vercel
+node_modules
+supabase/*
+!supabase/migrations
+backups
+docker-compose.yml
+.env*
+*.md
+*.log
+docs
+*.env
+inkline-cloud*.json

@@ -1,0 +1,114 @@
+# Publishes a version: push a tag such as v0.1.0 that matches package.json and
+# has a "## 0.1.0" section in CHANGELOG.md. Makes the inkline and inkline-deploy
+# images for Intel/AMD and ARM computers, then the GitHub Release.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io/${{ github.repository_owner }}
+
+jobs:
+  check:
+    name: Version and notes
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: The tag, package.json and changelog agree
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          [ "$version" = "$(node -p 'require("./package.json").version')" ] || { echo "::error::package.json doesn't say $version"; exit 1; }
+          awk -v v="$version" '$1 == "##" { on = ($2 == v); next } on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "::error::CHANGELOG.md has no \"## $version\" section"; exit 1; }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: notes, path: notes.md }
+
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: [check, ci]
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        image: [inkline, inkline-deploy]
+        arch: [amd64, arm64]
+    # Each on its own kind of machine: emulating ARM is many times slower.
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        id: build
+        with:
+          context: .
+          file: ${{ matrix.image == 'inkline-deploy' && 'deploy/Dockerfile' || 'Dockerfile' }}
+          platforms: linux/${{ matrix.arch }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.version=${{ github.ref_name }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.licenses=AGPL-3.0-only
+          outputs: type=image,name=${{ env.REGISTRY }}/${{ matrix.image }},push-by-digest=true,name-canonical=true,push=true
+      - run: |
+          mkdir digests
+          touch "digests/${DIGEST#sha256:}"
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: digest_${{ matrix.image }}_${{ matrix.arch }}
+          path: digests/*
+          retention-days: 1
+
+  publish:
+    name: Tag the images and make the release
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      # Both images get their tags in one step, so a new app never meets an old deploy tool.
+      - name: Join the two kinds of computer under one tag
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          for image in inkline inkline-deploy; do
+            tags=(-t "$REGISTRY/$image:$version")
+            case "$version" in *-*) ;; *) tags+=(-t "$REGISTRY/$image:latest") ;; esac
+            sources=()
+            for file in digest_"$image"_{amd64,arm64}/*; do sources+=("$REGISTRY/$image@sha256:$(basename "$file")"); done
+            [ "${#sources[@]}" = 2 ] || { echo "::error::expected 2 builds of $image"; exit 1; }
+            docker buildx imagetools create "${tags[@]}" "${sources[@]}"
+          done
+      - name: GitHub Release
+        run: |
+          case "$GITHUB_REF_NAME" in *-*) flags=(--prerelease) ;; *) flags=() ;; esac
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Inkline ${GITHUB_REF_NAME#v}" --notes-file notes/notes.md "${flags[@]}"
+        env:
+          GH_TOKEN: ${{ github.token }}

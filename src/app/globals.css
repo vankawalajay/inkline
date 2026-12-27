@@ -1,0 +1,351 @@
+@import "tailwindcss";
+
+/* "Field Notes" — warm sage/paper, all-serif type, walnut-ink accent. A kept
+   personal ledger, not a SaaS fintech dashboard. Deliberately not the
+   cream+serif combination this app started with — that pairing (and a
+   system-sans body font) are two of the most recognizable "made with AI"
+   design tells, so this moved the palette to sage/walnut and the body font
+   to serif rather than just adjusting the old one. */
+:root {
+  color-scheme: light;
+  --paper: #e2e6d3;
+  --surface: #f8f7ee;
+  --surface-hover: #efeee0;
+  --ink: #262e1e;
+  --ink-secondary: #57604a;
+  --muted: #868f76;
+  --line: #d6d7c2;
+  --line-strong: #c3c5ab;
+  --accent: #6b4a2f;
+  --accent-soft: rgba(107, 74, 47, 0.12);
+  --good: #4a7c4e;
+  --good-soft: rgba(74, 124, 78, 0.12);
+  --warning-fill: #b8863f;
+  --warning-soft: rgba(184, 134, 63, 0.16);
+  --critical: #a13f2c;
+  --critical-soft: rgba(161, 63, 44, 0.12);
+  --cat-1: #3a6ea8;
+  --cat-2: #b5602f;
+  --cat-3: #1f8f75;
+  --cat-4: #c99a2f;
+  --cat-5: #a3446f;
+  --cat-6: #6b8a2f;
+  /* 7–12: added so a dozen categories don't have to share six colours.
+     Same weight as 1–6 on paper; tune freely, nothing else depends on them. */
+  --cat-7: #6f5aa8;
+  --cat-8: #2b8ea3;
+  --cat-9: #5d6b7d;
+  --cat-10: #9a6a3a;
+  --cat-11: #c4627a;
+  --cat-12: #3f7d5a;
+  --shadow-card: 0 2px 10px rgba(38, 46, 30, 0.08), 0 1px 2px rgba(38, 46, 30, 0.06);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #171a12;
+    --surface: #1e2217;
+    --surface-hover: #262b1e;
+    --ink: #e8e6d6;
+    --ink-secondary: #b7bba5;
+    --muted: #7d8271;
+    --line: #2c301f;
+    --line-strong: #3a3f2a;
+    --accent: #c99a6b;
+    --accent-soft: rgba(201, 154, 107, 0.16);
+    --good-soft: rgba(74, 124, 78, 0.2);
+    --warning-soft: rgba(184, 134, 63, 0.2);
+    --critical-soft: rgba(161, 63, 44, 0.2);
+    --cat-1: #5686bf;
+    --cat-2: #c96f3d;
+    --cat-3: #2e9a7e;
+    --cat-4: #a67f2e;
+    --cat-5: #b25c86;
+    --cat-6: #7a9d43;
+    --cat-7: #8f7cc4;
+    --cat-8: #45a6ba;
+    --cat-9: #7f8ea0;
+    --cat-10: #b38450;
+    --cat-11: #d27d93;
+    --cat-12: #5c9a75;
+    --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #171a12;
+  --surface: #1e2217;
+  --surface-hover: #262b1e;
+  --ink: #e8e6d6;
+  --ink-secondary: #b7bba5;
+  --muted: #7d8271;
+  --line: #2c301f;
+  --line-strong: #3a3f2a;
+  --accent: #c99a6b;
+  --accent-soft: rgba(201, 154, 107, 0.16);
+  --good-soft: rgba(74, 124, 78, 0.2);
+  --warning-soft: rgba(184, 134, 63, 0.2);
+  --critical-soft: rgba(161, 63, 44, 0.2);
+  --cat-1: #5686bf;
+  --cat-2: #c96f3d;
+  --cat-3: #2e9a7e;
+  --cat-4: #a67f2e;
+  --cat-5: #b25c86;
+  --cat-6: #7a9d43;
+  --cat-7: #8f7cc4;
+  --cat-8: #45a6ba;
+  --cat-9: #7f8ea0;
+  --cat-10: #b38450;
+  --cat-11: #d27d93;
+  --cat-12: #5c9a75;
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Map tokens into Tailwind v4 utilities: bg-paper, text-ink, border-line, etc. */
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-good: var(--good);
+  --color-warning: var(--warning-fill);
+  --color-critical: var(--critical);
+  --color-cat-1: var(--cat-1);
+  --color-cat-2: var(--cat-2);
+  --color-cat-3: var(--cat-3);
+  --color-cat-4: var(--cat-4);
+  --color-cat-5: var(--cat-5);
+  --color-cat-6: var(--cat-6);
+  --color-cat-7: var(--cat-7);
+  --color-cat-8: var(--cat-8);
+  --color-cat-9: var(--cat-9);
+  --color-cat-10: var(--cat-10);
+  --color-cat-11: var(--cat-11);
+  --color-cat-12: var(--cat-12);
+
+  /* The type scale. Every size in the app should be one of these (or a
+     display size for page titles and KPI values) — 12px is the floor for
+     anything meant to be read; 11px is for chart axis ticks only. Changing
+     a value here retunes every use at once. */
+  --text-axis: 11px;
+  --text-cap: 12px;
+  --text-2nd: 13.5px;
+  --text-body: 15px;
+  --text-title: 17px;
+
+  /* No webfont-loading infra in this app (no next/font) — these are
+     high-quality, genuinely cross-platform OS font stacks, not a single
+     exotic name with a silent fallback. --font-body moving from the
+     system-ui/-apple-system stack to serif is the single biggest fix for
+     the "made with AI" read; that stack is the most common AI-tool default. */
+  --font-display: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+  --font-body: Charter, Georgia, "Palatino Linotype", serif;
+  --font-mono-ledger: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  /* Safety net, not the fix — a single overflowing element (a wide table,
+     a long unbroken string) can still blow out document width and throw
+     off fixed-position elements like the mobile bottom nav on some mobile
+     browsers. Sections that need real horizontal scroll (Transactions,
+     Recurring charges) opt in with their own overflow-x-auto wrapper,
+     which still works fine nested inside this. */
+  overflow-x: hidden;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The desktop sidebar is `fixed` (src/components/sidebar.tsx) rather than
+   an in-flow flex sibling — it used to be a sticky flex item, but sticky's
+   "stuck" offset is computed relative to the nearest scrolling ancestor,
+   and something in this app's ancestor chain (body is itself a flex
+   column) made that resolve unreliably, so the sign-out section at the
+   bottom would drift instead of staying pinned to the viewport. `fixed`
+   sidesteps that entirely (it's what the mobile top/bottom bars already
+   use successfully in this same tree) at the cost of needing to reserve
+   its width manually here, kept in sync with the collapsed toggle via the
+   data-sidebar-collapsed attribute (set pre-paint in app/layout.tsx, and
+   on every toggle in sidebar.tsx) instead of Tailwind's responsive
+   variants, since only plain CSS can key off an attribute on <html>. */
+@media (min-width: 768px) {
+  .dashboard-content {
+    margin-left: 220px;
+    transition: margin-left 150ms;
+  }
+  html[data-sidebar-collapsed="1"] .dashboard-content {
+    margin-left: 68px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Scrollbars hidden everywhere — the page body, scrollable tables/cards,
+   and portaled dropdown/calendar/floating-panel content alike (a universal
+   selector reaches those regardless of where in the DOM they render).
+   Scrolling itself still works; only the visible track/thumb chrome is
+   gone. Firefox uses scrollbar-width; WebKit/Blink use the -webkit-
+   pseudo-element (display: none removes it entirely). */
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
+/* Native number-input spinner arrows are unstyleable browser chrome that
+   never matches this theme — components/ui/number-input.tsx draws its own
+   up/down control instead and applies this class to hide the native one. */
+input[type="number"].no-native-spinner {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+input[type="number"].no-native-spinner::-webkit-outer-spin-button,
+input[type="number"].no-native-spinner::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Chart entrance animations — a shared vocabulary reused across every
+   chart component instead of one-off keyframes per file. The reduced-
+   motion block above already neutralizes all of these via `animation:
+   none !important`, so no per-use guard is needed. */
+@keyframes draw-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+/* The hidden start state lives only in the keyframe (held by `both`), never
+   as a static property — otherwise reduced motion, which sets `animation:
+   none`, leaves every line chart stuck at its invisible starting offset. */
+.draw-line {
+  stroke-dasharray: 1;
+  animation: draw-line 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes chart-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.chart-fade-in {
+  /* `backwards` holds the 0%-keyframe (opacity: 0) for the duration of
+     animation-delay too — without it, a delayed chart-fade-in element sits
+     fully visible until the delay elapses, then "fades in" from a state it
+     was already rendering at. Every usage of this class pairs it with a
+     delay meant to stagger it in after something else finishes, so it
+     should stay invisible for that whole wait, not just during the animation. */
+  animation: chart-fade-in 700ms ease-out both;
+}
+
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.grow-y {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: grow-y 550ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.grow-x {
+  transform-box: fill-box;
+  transform-origin: left;
+  animation: grow-x 550ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+/* Same grow-x keyframe, anchored at the right edge instead — for bars that
+   extend leftward from a fixed right edge (e.g. a diverging "you owe" bar
+   growing from a center line toward the left). */
+.grow-x-right {
+  transform-box: fill-box;
+  transform-origin: right;
+  animation: grow-x 550ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.pop-in {
+  animation: pop-in 400ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* Transform-only variant of pop-in — for shapes that already control their
+   own opacity (e.g. treemap rects dim/brighten on selection); animating
+   opacity here too would fight that and get stuck at 1 once the entrance
+   animation's `forwards` fill locks in. */
+@keyframes pop-scale {
+  from {
+    transform: scale(0.6);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.pop-scale {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop-scale 400ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* Slow "breathing" live-connection indicator — a gentle opacity pulse, not
+   a hard on/off flicker, so it reads as "quietly alive" rather than an
+   alert. prefers-reduced-motion already neutralizes this globally above. */
+@keyframes live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.live-pulse {
+  animation: live-pulse 2.4s ease-in-out infinite;
+}

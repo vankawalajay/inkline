@@ -1,0 +1,14 @@
+-- SimpleFIN's protocol supports pending/unposted transactions (a `pending:
+-- true` flag on the Transaction object), but excludes them by default —
+-- the client has to explicitly request `pending=1`. Without that, a
+-- paycheck that lands as pending on the last day of the month and doesn't
+-- clear for 2-3 days is invisible here the whole time, even though a
+-- Plaid-backed connection (e.g. Splitwise) surfaces it immediately.
+--
+-- The transaction id SimpleFIN assigns is stable across the pending ->
+-- posted transition (confirmed against the protocol spec and real-world
+-- SimpleFIN client implementations), so the existing upsert key
+-- (owner_id, source, source_ref) already updates the same row in place
+-- when it clears — this column just needs to exist to track which state
+-- it's currently in.
+alter table transactions add column if not exists is_pending boolean not null default false;

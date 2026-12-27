@@ -1,0 +1,14 @@
+name: Idea
+description: Suggest a feature or a change
+labels: [idea]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The problem, not only the feature. Check "What Inkline doesn't do" in the README first.
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could Inkline help?
