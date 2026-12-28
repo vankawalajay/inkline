@@ -177,6 +177,8 @@ These are ideas, not promises:
 
 ## Get started
 
+**New here? Follow [HOWTO.md](HOWTO.md),** which walks through both ways step by step.
+
 | | On your computer | Free cloud |
 |---|---|---|
 | Where it runs | Your computer (Windows, Mac or Linux) | Your own Supabase and Vercel accounts, on their free plans |

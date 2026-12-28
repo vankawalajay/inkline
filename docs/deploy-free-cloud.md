@@ -2,12 +2,14 @@
 
 Inkline runs on the free plans of [Supabase](https://supabase.com) (database and sign-in) and [Vercel](https://vercel.com) (the app). Neither needs a credit card. One command sets everything up, and the same command updates it later. You need [Docker](https://www.docker.com/products/docker-desktop/) on your computer to run that command.
 
+For a slower walkthrough, including what to pick on each screen, see [HOWTO.md](../HOWTO.md#b-online-for-free). You don't create a project on either site: the command does.
+
 ## 1. Make two access tokens
 
-1. **Supabase:** sign up at supabase.com, then open [Account → Access Tokens](https://supabase.com/dashboard/account/tokens) and choose **Generate new token**.
-2. **Vercel:** sign up at vercel.com (the Hobby plan), then open [Account Settings → Tokens](https://vercel.com/account/settings/tokens) and create a token.
+1. **Supabase:** sign up at supabase.com, then open [Account → Access Tokens](https://supabase.com/dashboard/account/tokens) and generate a new token. Give it all projects in your organization and [these seven permissions](../HOWTO.md#2-make-the-supabase-token).
+2. **Vercel:** sign up at vercel.com (the Hobby plan), then open [Account Settings → Tokens](https://vercel.com/account/settings/tokens) and create a token with the scope **Full Account**.
 
-Each token can change everything in its account, so treat it like a password.
+Treat both like passwords. Inkline doesn't use them to run, so you can delete them after setup and make new ones for the next update.
 
 ## 2. Save them in a file
 
@@ -77,6 +79,7 @@ Add the command after the image name, for example `... ghcr.io/vankawalajay/inkl
 | `users list` | Lists the accounts |
 | `setup-code` | Shows the setup code again |
 | `remove` | Deletes Inkline from Supabase and Vercel, after a last backup |
+| `remove --force` | Deletes it without a last backup, and deletes the backups in your folder too. [What to know first](../HOWTO.md#delete-everything) |
 
 ## What the free plans mean for you
 

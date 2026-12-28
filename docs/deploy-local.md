@@ -109,4 +109,4 @@ docker compose up -d
 
 ## Remove Inkline
 
-`docker compose down -v` deletes Inkline and all its data, except the `backups` folder.
+`docker compose down -v` deletes Inkline and all its data, except the `backups` folder. **It doesn't ask first.** For a command that does, and that deletes the backups too, see [Delete everything](../HOWTO.md#delete-everything).

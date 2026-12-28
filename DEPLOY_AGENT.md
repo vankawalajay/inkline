@@ -104,8 +104,10 @@ Go to step 4.
 3. **Ask where they live,** and add a line for the closest region from the [list in the guide](docs/deploy-free-cloud.md#2-save-them-in-a-file), such as `INKLINE_REGION=eu-west-2`. It can't be changed later.
 
 4. **Ask the person to fill in the file themselves** and tell you when it's saved. Give them these links:
-   - Supabase: <https://supabase.com/dashboard/account/tokens>
-   - Vercel: <https://vercel.com/account/settings/tokens>
+   - Supabase: <https://supabase.com/dashboard/account/tokens>. It needs all projects in their organization and the [seven permissions in HOWTO.md](HOWTO.md#2-make-the-supabase-token). Show them that list.
+   - Vercel: <https://vercel.com/account/settings/tokens>. The scope has to be **Full Account**.
+
+   They shouldn't create a project on either site. The setup tool does that.
 
 5. **Check both are filled in,** without showing them. This should print `2`:
 
