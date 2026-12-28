@@ -35,7 +35,10 @@ const USAGE = `Usage: docker run --rm -it -v "<this folder>:/work" ghcr.io/vanka
   users reset-password <email>
   users turn-off-two-step <email>   for a lost phone
   setup-code           the code the first-run screen asks for
-  remove               delete Inkline and its data from Supabase and Vercel
+  remove               delete Inkline and its data from Supabase and Vercel, after a last backup
+  remove --force       delete it without a last backup, and delete the backups here too
+
+Both ask you to type the project's name first.
 
 Needs inkline-tokens.env in that folder. See docs/deploy-free-cloud.md.`;
 
@@ -105,7 +108,8 @@ async function call(service, method, path, body, { okStatuses = [] } = {}) {
     if (res.ok || okStatuses.includes(res.status)) return { status: res.status, data };
     if ((res.status === 429 || res.status >= 500) && attempt < 4) { await sleep(5000 * attempt); continue; }
     if (res.status === 401 || res.status === 403) {
-      throw new Stop(`${service === "supabase" ? "Supabase" : "Vercel"} didn't accept the token in inkline-tokens.env (${res.status}). Make a new one and try again.`);
+      const needs = service === "supabase" ? "all projects in your organization and the seven permissions" : "the scope Full Account";
+      throw new Stop(`${service === "supabase" ? "Supabase" : "Vercel"} didn't accept the token in inkline-tokens.env (${res.status}). It may be wrong, expired or missing access. It needs ${needs} listed in HOWTO.md. Make a new one and try again.`);
     }
     const message = data?.message ?? data?.error?.message ?? data?.msg ?? text;
     throw new Stop(hide(`${service === "supabase" ? "Supabase" : "Vercel"} said no to ${method} ${path.split("?")[0]}: ${res.status} ${message}`));
@@ -342,23 +346,33 @@ const commands = {
     const state = loadState();
     if (!state.supabase?.ref && !state.vercel?.projectId) throw new Stop("Nothing to remove: there's no Inkline from this folder.");
     const name = state.vercel?.name ?? state.supabase.ref;
-    let answer = args[0] === "--confirm" ? args[1] : undefined;
+    const force = args.includes("--force");
+    let answer = args.includes("--confirm") ? (args[args.indexOf("--confirm") + 1] ?? "") : undefined;
     if (answer === undefined) {
-      if (!process.stdin.isTTY) throw new Stop(`To confirm, run: remove --confirm ${name}`);
+      if (!process.stdin.isTTY) throw new Stop(`To confirm, run: remove ${force ? "--force " : ""}--confirm ${name}`);
       const rl = createInterface({ input: process.stdin, output: process.stdout });
-      answer = (await rl.question(`This deletes Inkline and all its data from Supabase and Vercel.\nA last backup is saved first. Type ${name} to go ahead: `)).trim();
+      const what = force
+        ? "This deletes Inkline and all its data from Supabase and Vercel, and every backup in this folder.\nNo last backup is made. It can't be undone."
+        : "This deletes Inkline and all its data from Supabase and Vercel.\nA last backup is saved first.";
+      answer = (await rl.question(`${what} Type ${name} to go ahead: `)).trim();
       rl.close();
     }
     if (answer !== name) throw new Stop("Nothing was removed.");
-    if (state.supabase?.ref) {
+    if (state.supabase?.ref && !force) {
       try {
         (await connectDatabase(state)).backup("final");
       } catch (err) {
-        throw new Stop(`The last backup failed, so nothing was removed: ${err.message}`);
+        throw new Stop(`The last backup failed, so nothing was removed: ${err.message}\nTo delete it without a backup, run: remove --force`);
       }
     }
     if (state.vercel?.projectId) await call("vercel", "DELETE", `/v9/projects/${state.vercel.projectId}${state.vercel.scope ?? ""}`, undefined, { okStatuses: [404] });
     if (state.supabase?.ref) await call("supabase", "DELETE", `/v1/projects/${state.supabase.ref}`, undefined, { okStatuses: [404] });
+    if (force) {
+      rmSync(`${WORK}/backups`, { recursive: true, force: true });
+      rmSync(STATE_FILE, { force: true });
+      say("Removed, along with the backups. You can delete this folder now, and the two access tokens on the Supabase and Vercel websites.");
+      return;
+    }
     renameSync(STATE_FILE, `${STATE_FILE.slice(0, -5)}-removed-${Date.now()}.json`);
     say("Removed. The backups folder is still here.");
   },
