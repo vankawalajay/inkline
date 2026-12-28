@@ -99,17 +99,28 @@ This token is used to create Inkline's project, save the app's settings in it, u
 
 ### 4. Save both tokens in a file
 
-Make a folder called `inkline-cloud`. In it, make a file called `inkline-tokens.env`:
+1. Make a folder called `inkline-cloud` and open a terminal in it. On Windows, right-click inside the folder and choose **Open in Terminal**.
+2. Paste this. It creates a file called `inkline-tokens.env` and opens it for you.
 
-```
-SUPABASE_ACCESS_TOKEN=paste the Supabase token here
-VERCEL_TOKEN=paste the Vercel token here
-INKLINE_REGION=us-east-1
-```
+   Windows (PowerShell):
+   ```
+   "SUPABASE_ACCESS_TOKEN=", "VERCEL_TOKEN=", "INKLINE_REGION=us-east-1" | Set-Content inkline-tokens.env; notepad inkline-tokens.env
+   ```
+   Mac:
+   ```
+   printf 'SUPABASE_ACCESS_TOKEN=\nVERCEL_TOKEN=\nINKLINE_REGION=us-east-1\n' > inkline-tokens.env; open -e inkline-tokens.env
+   ```
+   Linux:
+   ```
+   printf 'SUPABASE_ACCESS_TOKEN=\nVERCEL_TOKEN=\nINKLINE_REGION=us-east-1\n' > inkline-tokens.env; nano inkline-tokens.env
+   ```
 
-- `INKLINE_REGION` is where your data will be kept. Change it to the [closest one to you](docs/deploy-free-cloud.md#2-save-them-in-a-file), such as `eu-west-2` for London or `ap-south-1` for Mumbai. It can't be changed later.
-- If you have several Supabase organizations, add a line `SUPABASE_ORG=...`. If you leave it out, the command stops and lists the names to choose from.
-- In Windows Notepad, set **Save as type** to **All files**, or the file ends up as `inkline-tokens.env.txt`.
+   Only run it once. Running it again empties the file.
+3. Paste each token right after its `=`, with no spaces or quotes.
+4. `INKLINE_REGION` is where your data will be kept. Change it to the [closest one to you](docs/deploy-free-cloud.md#2-save-them-in-a-file), such as `eu-west-2` for London or `ap-south-1` for Mumbai. It can't be changed later.
+5. Save with **Ctrl+S** (**Cmd+S** on a Mac) and close it. In `nano`, press **Ctrl+O**, **Enter**, then **Ctrl+X**. Don't use "Save as", which can change the file's name.
+
+If you have several Supabase organizations, add a line `SUPABASE_ORG=...`. If you leave it out, the command in the next step stops and lists the names to choose from.
 
 Never put this file on GitHub, in an email or in a chat.
 
@@ -155,7 +166,7 @@ You don't have to set any of this yourself. It's here so you know what you'll se
 
 | It says | What to do |
 |---|---|
-| `There's no inkline-tokens.env in this folder` | Open the terminal in the folder that has the file, and check that its name doesn't end in `.txt`. |
+| `There's no inkline-tokens.env in this folder` | Open the terminal in the folder that has the file. If Windows named it `inkline-tokens.env.txt`, run `Rename-Item inkline-tokens.env.txt inkline-tokens.env`. |
 | `Supabase didn't accept the token` | It's wrong, expired or missing a permission. Compare it with the [list in step 2](#2-make-the-supabase-token) and make a new one. |
 | `Vercel didn't accept the token` | The token is wrong or expired, or its scope isn't Full Account. Make a new one. |
 | `This Supabase account has no organization yet` | Open the [Supabase dashboard](https://supabase.com/dashboard) and create one on the Free plan. |

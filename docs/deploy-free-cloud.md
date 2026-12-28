@@ -13,7 +13,7 @@ Treat both like passwords. Inkline doesn't use them to run, so you can delete th
 
 ## 2. Save them in a file
 
-Make a folder, for example `inkline-cloud`, and in it a file called `inkline-tokens.env`:
+Make a folder, for example `inkline-cloud`, and in it a file called `inkline-tokens.env` ([a command that makes it for you](../HOWTO.md#4-save-both-tokens-in-a-file)):
 
 ```
 SUPABASE_ACCESS_TOKEN=paste the Supabase token here
